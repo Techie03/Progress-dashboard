@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Progress Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ddd6fe 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            min-width: 100px;
+        }
+
+        .stat-box.orange {
+            background-color: #fff7ed;
+        }
+
+        .stat-box.purple {
+            background-color: #faf5ff;
+        }
+
+        .stat-box.blue {
+            background-color: #eff6ff;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-value.orange {
+            color: #ea580c;
+        }
+
+        .stat-value.purple {
+            color: #9333ea;
+        }
+
+        .stat-value.blue {
+            color: #2563eb;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .week-calendar {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 16px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .calendar-header p {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .week-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .week-nav button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .week-nav button:hover {
+            background: #4338ca;
+        }
+
+        .week-nav button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .week-date-range {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-card {
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .day-card:hover {
+            border-color: #818cf8;
+        }
+
+        .day-card.selected {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+        }
+
+        .day-card.today {
+            border-color: #60a5fa;
+            background-color: #eff6ff;
+        }
+
+        .day-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .day-date {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .today-badge {
+            font-size: 11px;
+            color: #2563eb;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .progress-circle {
+            height: 64px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            margin-top: 4px;
+        }
+
+        .progress-circle.green {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .progress-circle.yellow {
+            background-color: #eab308;
+            color: white;
+        }
+
+        .progress-circle.orange {
+            background-color: #f97316;
+            color: white;
+        }
+
+        .progress-circle.gray {
+            background-color: #e5e7eb;
+            color: #9ca3af;
+        }
+
+        .current-day-header {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .current-day-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .current-day-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .today-progress {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px 24px;
+        }
+
+        .today-progress-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .today-progress-label {
+            font-size: 11px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .section-header svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .progress-bar-container {
+            margin-bottom: 16px;
+        }
+
+        .progress-bar-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            transition: width 0.3s;
+            border-radius: 6px;
+        }
+
+        .progress-bar-fill.green {
+            background-color: #16a34a;
+        }
+
+        .progress-bar-fill.blue {
+            background-color: #2563eb;
+        }
+
+        .progress-bar-fill.purple {
+            background-color: #9333ea;
+        }
+
+        .progress-bar-fill.orange {
+            background-color: #ea580c;
+        }
+
+        .progress-bar-fill.yellow {
+            background-color: #eab308;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-green {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .btn-green:hover {
+            background-color: #15803d;
+        }
+
+        .btn-gray {
+            background-color: #9ca3af;
+            color: white;
+        }
+
+        .btn-gray:hover {
+            background-color: #6b7280;
+        }
+
+        .btn-blue {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-blue:hover {
+            background-color: #1d4ed8;
+        }
+
+        .info-box {
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+
+        .info-box.blue {
+            background-color: #eff6ff;
+        }
+
+        .info-box-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .info-box-row span:first-child {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-box-row span:last-child {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .checkbox-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            border-color: #ea580c;
+        }
+
+        .checkbox-item.checked {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+        }
+
+        .checkbox-item span {
+            font-size: 14px;
+        }
+
+        .checkbox-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .task-button {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-button:hover {
+            border-color: #818cf8;
+        }
+
+        .task-button.checked.blue {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+
+        .task-button.checked.purple {
+            border-color: #9333ea;
+            background-color: #faf5ff;
+        }
+
+        .task-button span {
+            font-size: 14px;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .summary-card {
+            text-align: center;
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        .summary-card.green {
+            background-color: #f0fdf4;
+        }
+
+        .summary-card.blue {
+            background-color: #eff6ff;
+        }
+
+        .summary-card.purple {
+            background-color: #faf5ff;
+        }
+
+        .summary-card.orange {
+            background-color: #fff7ed;
+        }
+
+        .summary-card.indigo {
+            background-color: #eef2ff;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .summary-value.green {
+            color: #16a34a;
+        }
+
+        .summary-value.blue {
+            color: #2563eb;
+        }
+
+        .summary-value.purple {
+            color: #9333ea;
+        }
+
+        .summary-value.orange {
+            color: #ea580c;
+        }
+
+        .summary-value.indigo {
+            color: #4f46e5;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .motivational-card {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .motivational-card p {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .gym-button {
+            width: 100%;
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gym-button:hover {
+            border-color: #ea580c;
+        }
+
+        .gym-button.checked {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+        }
+
+        .gym-button span {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .loading-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .spinner {
+            width: 64px;
+            height: 64px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #4f46e5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .task-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-container {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // Simple state management
+        const state = {
+            isLoading: true,
+            selectedDay: new Date().getDay(),
+            currentWeekKey: null,
+            weekOffset: 0, // 0 = current week, -1 = previous week, 1 = next week
+            weeklyData: {},
+            currentStreak: 0,
+            longestStreak: 0,
+            totalWeeksTracked: 0,
+            
+            // Current day data
+            jobsApplied: 0,
+            resumeCustomized: 0,
+            studyProgress: {
+                python: false, sql: false, mlMath: false, statistics: false,
+                probability: false, ml: false, dl: false, agenticAI: false,
+                llmRag: false, aiAlgorithms: false, neuralNetworks: false,
+                leetcode: false, tableau: false, powerbi: false,
+                dataAnalytics: false, financeAnalytics: false
+            },
+            designProgress: {
+                principles: false, figmaBasics: false, framer: false,
+                wireframes: false, userJourney: false, heuristics: false,
+                plugins: false, portfolio: false, startupWebsite: false,
+                mobileApp: false
+            },
+            foodHabits: {
+                morningMilk: false, oatmeal: false, lunch: false,
+                eveningEggs: false, dinnerRiceChicken: false
+            },
+            gymCompleted: false
+        };
+
+        const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        // Helper functions
+        function getWeekKey(offset = 0) {
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            const sunday = new Date(now);
+            sunday.setDate(now.getDate() - dayOfWeek + (offset * 7));
+            return sunday.toISOString().split('T')[0];
+        }
+
+        function getWeekDates(weekKey) {
+            const sunday = new Date(weekKey);
+            const dates = [];
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(sunday);
+                date.setDate(sunday.getDate() + i);
+                dates.push(date);
+            }
+            return dates;
+        }
+
+        function formatDate(date) {
+            const month = date.toLocaleDateString('en-US', { month: 'short' });
+            const day = date.getDate();
+            return `${month} ${day}`;
+        }
+
+        function getWeekDateRange(weekKey) {
+            const dates = getWeekDates(weekKey);
+            const start = formatDate(dates[0]);
+            const end = formatDate(dates[6]);
+            return `${start} - ${end}`;
+        }
+
+        function isCurrentWeek() {
+            return state.weekOffset === 0;
+        }
+
+        function navigateWeek(direction) {
+            state.weekOffset += direction;
+            state.currentWeekKey = getWeekKey(state.weekOffset);
+            
+            // Auto-select today if viewing current week, otherwise select Sunday
+            if (isCurrentWeek()) {
+                state.selectedDay = new Date().getDay();
+            } else {
+                state.selectedDay = 0; // Sunday
+            }
+            
+            loadDayData(state.selectedDay);
+            render();
+        }
+
+        function calculateProgress(obj) {
+            const total = Object.keys(obj).length;
+            const completed = Object.values(obj).filter(Boolean).length;
+            return Math.round((completed / total) * 100);
+        }
+
+        function calculateDayProgress(dayData) {
+            if (!dayData) return 0;
+            
+            const studyPct = calculateProgress(dayData.studyProgress || {});
+            const designPct = calculateProgress(dayData.designProgress || {});
+            const foodPct = calculateProgress(dayData.foodHabits || {});
+            const jobPct = Math.min(Math.round((dayData.jobsApplied / 50) * 100), 100);
+            const gymPct = dayData.gymCompleted ? 100 : 0;
+            
+            return Math.round((studyPct + designPct + foodPct + jobPct + gymPct) / 5);
+        }
+
+        // LocalStorage functions
+        function saveData() {
+            const dayData = {
+                jobsApplied: state.jobsApplied,
+                resumeCustomized: state.resumeCustomized,
+                studyProgress: state.studyProgress,
+                designProgress: state.designProgress,
+                foodHabits: state.foodHabits,
+                gymCompleted: state.gymCompleted,
+                timestamp: new Date().toISOString()
+            };
+            
+            const currentWeek = state.weeklyData[state.currentWeekKey] || {};
+            currentWeek[state.selectedDay] = dayData;
+            state.weeklyData[state.currentWeekKey] = currentWeek;
+            
+            localStorage.setItem('weekly_progress', JSON.stringify(state.weeklyData));
+            calculateStreaks();
+            render();
+        }
+
+        function loadData() {
+            state.currentWeekKey = getWeekKey(state.weekOffset);
+            const saved = localStorage.getItem('weekly_progress');
+            
+            if (saved) {
+                state.weeklyData = JSON.parse(saved);
+            }
+            
+            const currentWeek = state.weeklyData[state.currentWeekKey] || {};
+            const dayData = currentWeek[state.selectedDay] || {};
+            
+            state.jobsApplied = dayData.jobsApplied || 0;
+            state.resumeCustomized = dayData.resumeCustomized || 0;
+            state.studyProgress = dayData.studyProgress || state.studyProgress;
+            state.designProgress = dayData.designProgress || state.designProgress;
+            state.foodHabits = dayData.foodHabits || state.foodHabits;
+            state.gymCompleted = dayData.gymCompleted || false;
+            
+            state.totalWeeksTracked = Object.keys(state.weeklyData).length;
+            calculateStreaks();
+            state.isLoading = false;
+            render();
+        }
+
+        function loadDayData(dayIndex) {
+            const currentWeek = state.weeklyData[state.currentWeekKey] || {};
+            const dayData = currentWeek[dayIndex] || {};
+            
+            state.jobsApplied = dayData.jobsApplied || 0;
+            state.resumeCustomized = dayData.resumeCustomized || 0;
+            state.studyProgress = dayData.studyProgress || {
+                python: false, sql: false, mlMath: false, statistics: false,
+                probability: false, ml: false, dl: false, agenticAI: false,
+                llmRag: false, aiAlgorithms: false, neuralNetworks: false,
+                leetcode: false, tableau: false, powerbi: false,
+                dataAnalytics: false, financeAnalytics: false
+            };
+            state.designProgress = dayData.designProgress || {
+                principles: false, figmaBasics: false, framer: false,
+                wireframes: false, userJourney: false, heuristics: false,
+                plugins: false, portfolio: false, startupWebsite: false,
+                mobileApp: false
+            };
+            state.foodHabits = dayData.foodHabits || {
+                morningMilk: false, oatmeal: false, lunch: false,
+                eveningEggs: false, dinnerRiceChicken: false
+            };
+            state.gymCompleted = dayData.gymCompleted || false;
+        }
+
+        function calculateStreaks() {
+            const weekKeys = Object.keys(state.weeklyData).sort().reverse();
+            
+            const isWeekComplete = (weekData) => {
+                for (let day = 0; day < 7; day++) {
+                    if (!weekData[day]) return false;
+                }
+                return true;
+            };
+            
+            let current = 0;
+            let longest = 0;
+            let tempStreak = 0;
+            
+            for (let i = 0; i < weekKeys.length; i++) {
+                if (isWeekComplete(state.weeklyData[weekKeys[i]])) {
+                    if (i === current) current++;
+                    tempStreak++;
+                } else {
+                    longest = Math.max(longest, tempStreak);
+                    tempStreak = 0;
+                }
+            }
+            longest = Math.max(longest, tempStreak);
+            
+            state.currentStreak = current;
+            state.longestStreak = longest;
+        }
+
+        function getCurrentWeekDays() {
+            const currentWeek = state.weeklyData[state.currentWeekKey] || {};
+            const today = new Date().getDay();
+            const weekDates = getWeekDates(state.currentWeekKey);
+            const todayDate = new Date().toDateString();
+            
+            return daysOfWeek.map((dayName, index) => {
+                const dayData = currentWeek[index];
+                const hasData = !!dayData;
+                const progress = hasData ? calculateDayProgress(dayData) : 0;
+                const dateObj = weekDates[index];
+                const isToday = dateObj.toDateString() === todayDate;
+                const isSelected = index === state.selectedDay;
+                const formattedDate = formatDate(dateObj);
+                
+                return { 
+                    dayName, 
+                    index, 
+                    hasData, 
+                    progress, 
+                    isToday, 
+                    isSelected,
+                    date: formattedDate,
+                    dateObj: dateObj
+                };
+            });
+        }
+
+        // Event handlers
+        function selectDay(dayIndex) {
+            state.selectedDay = dayIndex;
+            loadDayData(dayIndex);
+            render();
+        }
+
+        function updateJobsApplied(delta) {
+            state.jobsApplied = Math.max(0, Math.min(100, state.jobsApplied + delta));
+            saveData();
+        }
+
+        function updateResumeCustomized(delta) {
+            state.resumeCustomized = Math.max(0, state.resumeCustomized + delta);
+            saveData();
+        }
+
+        function toggleGym() {
+            state.gymCompleted = !state.gymCompleted;
+            saveData();
+        }
+
+        function toggleFood(key) {
+            state.foodHabits[key] = !state.foodHabits[key];
+            saveData();
+        }
+
+        function toggleStudy(key) {
+            state.studyProgress[key] = !state.studyProgress[key];
+            saveData();
+        }
+
+        function toggleDesign(key) {
+            state.designProgress[key] = !state.designProgress[key];
+            saveData();
+        }
+
+        // Render function
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (state.isLoading) {
+                app.innerHTML = `
+                    <div class="loading-screen">
+                        <div class="spinner"></div>
+                        <p class="loading-text">Loading your progress...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const weekDays = getCurrentWeekDays();
+            const completedDays = weekDays.filter(d => d.hasData).length;
+            const studyPercentage = calculateProgress(state.studyProgress);
+            const designPercentage = calculateProgress(state.designProgress);
+            const foodPercentage = calculateProgress(state.foodHabits);
+            const jobProgress = Math.min(Math.round((state.jobsApplied / 50) * 100), 100);
+            const overallProgress = Math.round(
+                (studyPercentage + designPercentage + foodPercentage + jobProgress + (state.gymCompleted ? 100 : 0)) / 5
+            );
+
+            app.innerHTML = `
+                <div class="container">
+                    <!-- Header Card -->
+                    <div class="card">
+                        <div class="header">
+                            <div>
+                                <h1>Weekly Progress Dashboard</h1>
+                                <p>${getWeekDateRange(state.currentWeekKey)} ${isCurrentWeek() ? '(Current Week)' : ''}</p>
+                            </div>
+                            <div class="stats-container">
+                                <div class="stat-box orange">
+                                    <div class="stat-value orange">${state.currentStreak}</div>
+                                    <div class="stat-label">Week Streak</div>
+                                </div>
+                                <div class="stat-box purple">
+                                    <div class="stat-value purple">${state.longestStreak}</div>
+                                    <div class="stat-label">Best Streak</div>
+                                </div>
+                                <div class="stat-box blue">
+                                    <div class="stat-value blue">${state.totalWeeksTracked}</div>
+                                    <div class="stat-label">Weeks Tracked</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="week-calendar">
+                            <div class="calendar-header">
+                                <div>
+                                    <p style="margin-bottom: 4px;">This Week (Sunday - Saturday)</p>
+                                    <p class="week-date-range">${getWeekDateRange(state.currentWeekKey)}</p>
+                                </div>
+                                <div class="week-nav">
+                                    <button onclick="navigateWeek(-1)">← Previous Week</button>
+                                    <button onclick="navigateWeek(1)" ${isCurrentWeek() ? 'disabled' : ''}>Next Week →</button>
+                                </div>
+                                <p>${completedDays}/7 Days Completed</p>
+                            </div>
+                            <div class="calendar-grid">
+                                ${weekDays.map(day => `
+                                    <div class="day-card ${day.isSelected ? 'selected' : ''} ${day.isToday ? 'today' : ''}" 
+                                         onclick="selectDay(${day.index})">
+                                        <div class="day-name">${day.dayName}</div>
+                                        <div class="day-date">${day.date}</div>
+                                        ${day.isToday ? '<div class="today-badge">Today</div>' : ''}
+                                        <div class="progress-circle ${
+                                            day.hasData 
+                                                ? day.progress >= 80 ? 'green' 
+                                                : day.progress >= 50 ? 'yellow' 
+                                                : 'orange'
+                                                : 'gray'
+                                        }">
+                                            ${day.hasData ? day.progress + '%' : '-'}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Day Header -->
+                    <div class="current-day-header">
+                        <div>
+                            <h2>${daysOfWeek[state.selectedDay]}'s Tasks</h2>
+                            <p>Complete your daily goals</p>
+                        </div>
+                        <div class="today-progress">
+                            <div class="today-progress-value">${overallProgress}%</div>
+                            <div class="today-progress-label">Completed</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <!-- Job Applications -->
+                        <div class="card">
+                            <div class="section-header">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #16a34a;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                                <h2>Job Applications</h2>
+                            </div>
+
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-header">
+                                    <span style="font-weight: 500;">Applications</span>
+                                    <span style="font-weight: 700; color: #16a34a;">${state.jobsApplied} / 50</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-bar-fill ${state.jobsApplied >= 20 ? 'green' : 'yellow'}" 
+                                         style="width: ${jobProgress}%"></div>
+                                </div>
+                                <p style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                                    Minimum: 20 | Target: 50 ${state.jobsApplied < 20 ? `(${20 - state.jobsApplied} more to minimum)` : ''}
+                                </p>
+                            </div>
+
+                            <div class="button-group">
+                                <button class="btn btn-green" onclick="updateJobsApplied(1)">+ Add Application</button>
+                                <button class="btn btn-gray" onclick="updateJobsApplied(-1)">- Remove</button>
+                            </div>
+
+                            <div class="info-box blue">
+                                <div class="info-box-row">
+                                    <span>Resumes Customized</span>
+                                    <span>${state.resumeCustomized}</span>
+                                </div>
+                                <div class="button-group" style="margin-bottom: 0; margin-top: 8px;">
+                                    <button class="btn btn-blue" onclick="updateResumeCustomized(1)">+</button>
+                                    <button class="btn btn-gray" onclick="updateResumeCustomized(-1)">-</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gym & Nutrition -->
+                        <div class="card">
+                            <div class="section-header">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #ea580c;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <h2>Gym & Nutrition</h2>
+                            </div>
+
+                            <button class="gym-button ${state.gymCompleted ? 'checked' : ''}" onclick="toggleGym()">
+                                <span>Gym Workout</span>
+                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" 
+                                     style="color: ${state.gymCompleted ? '#22c55e' : '#9ca3af'};">
+                                    ${state.gymCompleted 
+                                        ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />'
+                                        : '<circle cx="12" cy="12" r="10" stroke-width="2" />'
+                                    }
+                                </svg>
+                            </button>
+
+                            <div style="margin-top: 16px;">
+                                <div class="progress-bar-header">
+                                    <span style="font-weight: 500;">Food Habits</span>
+                                    <span style="font-weight: 700; color: #ea580c;">${foodPercentage}%</span>
+                                </div>
+                                <div class="progress-bar" style="margin-bottom: 12px;">
+                                    <div class="progress-bar-fill orange" style="width: ${foodPercentage}%"></div>
+                                </div>
+
+                                <div class="checkbox-list">
+                                    ${Object.entries({
+                                        morningMilk: 'Morning Milk',
+                                        oatmeal: 'Oatmeal',
+                                        lunch: 'Normal Lunch',
+                                        eveningEggs: 'Evening Eggs',
+                                        dinnerRiceChicken: 'Dinner (Rice & Chicken)'
+                                    }).map(([key, label]) => `
+                                        <div class="checkbox-item ${state.foodHabits[key] ? 'checked' : ''}" 
+                                             onclick="toggleFood('${key}')">
+                                            <span>${label}</span>
+                                            <svg class="checkbox-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                                 style="color: ${state.foodHabits[key] ? '#22c55e' : '#9ca3af'};">
+                                                ${state.foodHabits[key]
+                                                    ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />'
+                                                    : '<circle cx="12" cy="12" r="10" stroke-width="2" />'
+                                                }
+                                            </svg>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Core Study Topics -->
+                        <div class="card">
+                            <div class="section-header">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #2563eb;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
+                                <h2>Core Study Topics</h2>
+                            </div>
+
+                            <div class="progress-bar-header">
+                                <span style="font-weight: 500;">Progress</span>
+                                <span style="font-weight: 700; color: #2563eb;">${studyPercentage}%</span>
+                            </div>
+                            <div class="progress-bar" style="margin-bottom: 16px;">
+                                <div class="progress-bar-fill blue" style="width: ${studyPercentage}%"></div>
+                            </div>
+
+                            <div class="task-grid">
+                                ${Object.entries({
+                                    python: 'Python', sql: 'SQL', mlMath: 'ML Math', statistics: 'Statistics',
+                                    probability: 'Probability', ml: 'Machine Learning', dl: 'Deep Learning',
+                                    agenticAI: 'Agentic AI', llmRag: 'LLM & RAG', aiAlgorithms: 'AI Algorithms',
+                                    neuralNetworks: 'Neural Networks', leetcode: 'LeetCode DSA', tableau: 'Tableau',
+                                    powerbi: 'Power BI', dataAnalytics: 'Data Analytics', financeAnalytics: 'Finance Analytics'
+                                }).map(([key, label]) => `
+                                    <button class="task-button ${state.studyProgress[key] ? 'checked blue' : ''}" 
+                                            onclick="toggleStudy('${key}')">
+                                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                             style="color: ${state.studyProgress[key] ? '#2563eb' : '#9ca3af'}; flex-shrink: 0;">
+                                            ${state.studyProgress[key]
+                                                ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />'
+                                                : '<circle cx="12" cy="12" r="10" stroke-width="2" />'
+                                            }
+                                        </svg>
+                                        <span>${label}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- UI/UX Design -->
+                        <div class="card">
+                            <div class="section-header">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #9333ea;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                </svg>
+                                <h2>UI/UX Design (Side Hustle)</h2>
+                            </div>
+
+                            <div class="progress-bar-header">
+                                <span style="font-weight: 500;">Progress</span>
+                                <span style="font-weight: 700; color: #9333ea;">${designPercentage}%</span>
+                            </div>
+                            <div class="progress-bar" style="margin-bottom: 16px;">
+                                <div class="progress-bar-fill purple" style="width: ${designPercentage}%"></div>
+                            </div>
+
+                            <div class="task-grid">
+                                ${Object.entries({
+                                    principles: 'Design Principles', figmaBasics: 'Figma Basics', framer: 'Framer',
+                                    wireframes: 'Wireframes', userJourney: 'User Journey', heuristics: 'Heuristics',
+                                    plugins: 'Plugins', portfolio: 'Build Portfolio', startupWebsite: 'Startup Website',
+                                    mobileApp: 'Mobile App Design'
+                                }).map(([key, label]) => `
+                                    <button class="task-button ${state.designProgress[key] ? 'checked purple' : ''}" 
+                                            onclick="toggleDesign('${key}')">
+                                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                             style="color: ${state.designProgress[key] ? '#9333ea' : '#9ca3af'}; flex-shrink: 0;">
+                                            ${state.designProgress[key]
+                                                ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />'
+                                                : '<circle cx="12" cy="12" r="10" stroke-width="2" />'
+                                            }
+                                        </svg>
+                                        <span>${label}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Summary -->
+                    <div class="card">
+                        <h3 style="font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 16px;">Weekly Summary</h3>
+                        <div class="summary-grid">
+                            <div class="summary-card green">
+                                <div class="summary-value green">${completedDays}</div>
+                                <div class="summary-label">Days Completed</div>
+                            </div>
+                            <div class="summary-card blue">
+                                <div class="summary-value blue">${Math.round(weekDays.reduce((sum, d) => sum + d.progress, 0) / 7)}%</div>
+                                <div class="summary-label">Week Average</div>
+                            </div>
+                            <div class="summary-card purple">
+                                <div class="summary-value purple">${weekDays.filter(d => d.progress >= 80).length}</div>
+                                <div class="summary-label">Excellent Days</div>
+                            </div>
+                            <div class="summary-card orange">
+                                <div class="summary-value orange">${state.currentStreak}</div>
+                                <div class="summary-label">Week Streak</div>
+                            </div>
+                            <div class="summary-card indigo">
+                                <div class="summary-value indigo">${overallProgress}%</div>
+                                <div class="summary-label">Today's Progress</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Motivational Message -->
+                    <div class="motivational-card">
+                        <p>${completedDays === 7 
+                            ? "🎉 Perfect week! You've completed all 7 days!"
+                            : completedDays >= 5
+                            ? "💪 Great consistency! Keep pushing to complete the week!"
+                            : completedDays >= 3
+                            ? "👍 Nice progress! You're halfway there!"
+                            : "🚀 Let's build that momentum! Every day counts!"
+                        }</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize
+        window.onload = loadData;
+    </script>
+</body>
+</html>
